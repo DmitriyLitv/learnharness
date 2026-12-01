@@ -29,3 +29,6 @@ xai-credentials.json*
 
 # dev-fresh launcher scratch (fresh-user sim): disposable per launch
 .fresh-data/
+
+# local Coolify deployment settings (tokens never committed)
+scripts/local-env.ps1

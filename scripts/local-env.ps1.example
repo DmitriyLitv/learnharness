@@ -1,0 +1,21 @@
+# Локальный деплой production в обход GitHub Actions (схема как в WordLearning).
+# Скопируйте в scripts/local-env.ps1 (файл игнорируется Git) и впишите реальные значения.
+# Значения должны быть в одинарных или двойных кавычках; апостроф удваивается.
+#
+# Настройка один раз:    python scripts/release.py configure
+# Деплой одной командой: python scripts/release.py release main
+#
+# Перед первым деплоем:
+#  1) docker login ghcr.io -u <github-login>   (PAT со scope write:packages — для push образа)
+#  2) В Coolify создано приложение с build pack "Docker Image" на этот образ
+#     (ghcr.io/<owner>/learnharness), порт 3000, домен, volume в /data;
+#     на сервере Coolify выполнен docker login ghcr.io (PAT read:packages).
+#  3) Скрипты и Dockerfile закоммичены и запушены в main: release требует
+#     HEAD == origin/main и чистое дерево, deploy-клиент берётся из main.
+
+$env:COOLIFY_URL = 'https://coolify.example.com'
+$env:APP_URL = 'https://learn.example.com'
+# UUID ресурса приложения в Coolify (последний сегмент URL ресурса).
+$env:COOLIFY_APPLICATION_UUID = ''
+# API token Coolify (permissions read/write/deploy, без root и read:sensitive).
+$env:COOLIFY_TOKEN = ''

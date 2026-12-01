@@ -1,0 +1,25 @@
+# Сборочный контекст Docker: секреты, данные и артефакты не должны попадать в образ.
+.git
+node_modules
+.next
+dist
+data
+core-plugins
+.core-plugins-*
+public/plugin-authoring
+auth.json
+chatgpt-credentials.json*
+github-copilot-credentials.json*
+xai-credentials.json*
+.env
+.env.*
+!.env.example
+!.env.*.example
+.fresh-data
+.memory
+real-data-extraction
+*.log
+*.tsbuildinfo
+scripts/local-env.ps1
+Dockerfile
+.dockerignore
