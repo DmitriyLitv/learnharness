@@ -20,7 +20,7 @@ import subprocess
 import sys
 import tempfile
 
-from deploy import api, https_origin
+from deploy import app_origin, https_origin
 
 ROOT = Path(__file__).resolve().parents[1]
 DEPLOY_KEYS = ("APP_URL", "COOLIFY_URL", "COOLIFY_APPLICATION_UUID", "COOLIFY_TOKEN")
@@ -179,7 +179,7 @@ def main():
         parser.error("Missing " + ", ".join(missing) + ". Run python scripts/release.py configure "
                      + f"or edit {config_path}")
     base = https_origin(settings["COOLIFY_URL"])
-    origin = https_origin(settings["APP_URL"])
+    origin = app_origin(settings["APP_URL"])
     if not re.fullmatch(r"[A-Za-z0-9_-]+", settings["COOLIFY_APPLICATION_UUID"]):
         parser.error("Invalid COOLIFY_APPLICATION_UUID")
     source = config_path if config_path.is_file() else "process environment"

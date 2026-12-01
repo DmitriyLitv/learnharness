@@ -39,6 +39,19 @@ def https_origin(value):
     return value.rstrip("/")
 
 
+def app_origin(value):
+    # APP_URL is only the post-deployment public health check; the Coolify API
+    # (bearer token) still requires https_origin above. Plain HTTP leaves the
+    # app's own traffic — including BYOK keys entered in its UI — unencrypted.
+    parsed = urlparse(value)
+    if parsed.scheme not in ("https", "http") or not parsed.netloc or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        raise ValueError("Expected a plain HTTP(S) origin without credentials or path")
+    if parsed.scheme == "http":
+        print("WARNING: APP_URL is plain HTTP; the health check is unauthenticated, "
+              "but app traffic (incl. API keys entered in the UI) is unencrypted. Enable HTTPS in Coolify.")
+    return value.rstrip("/")
+
+
 def api(base, token, method, path, body=None):
     data = None if body is None else json.dumps(body).encode()
     request = Request(base + "/api/v1" + path, data=data, method=method,
@@ -86,7 +99,7 @@ def wait_public(origin, timeout=180):
 def deploy(sha):
     validate_sha(sha)
     base = https_origin(required("COOLIFY_URL"))
-    origin = https_origin(required("APP_URL"))
+    origin = app_origin(required("APP_URL"))
     token = required("COOLIFY_TOKEN")
     uuid = required("COOLIFY_APPLICATION_UUID")
     if not re.fullmatch(r"[A-Za-z0-9_-]+", uuid):
@@ -148,7 +161,7 @@ def resume(sha, deployment_id):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", deployment_id):
         raise ValueError("Invalid deployment UUID")
     base = https_origin(required("COOLIFY_URL"))
-    origin = https_origin(required("APP_URL"))
+    origin = app_origin(required("APP_URL"))
     token = required("COOLIFY_TOKEN")
     print(f"Resuming status checks: {deployment_id}; build {sha}")
     wait_deployment(base, token, origin, deployment_id)

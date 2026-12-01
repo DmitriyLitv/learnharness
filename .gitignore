@@ -32,3 +32,7 @@ xai-credentials.json*
 
 # local Coolify deployment settings (tokens never committed)
 scripts/local-env.ps1
+
+# Python bytecode from running scripts/release.py locally
+__pycache__/
+*.pyc
